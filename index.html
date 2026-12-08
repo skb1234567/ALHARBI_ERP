@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALHARBI TRAVEL | Enterprise Aviation & Travel Agency ERP</title>
+  <!-- External Production Libraries (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --navy-900: #0A192F;
+      --navy-800: #0F2942;
+      --navy-700: #1E4976;
+      --sky-500: #0284C7;
+      --sky-100: #E0F2FE;
+      --gold-500: #D97706;
+      --bg-main: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --success: #059669;
+      --danger: #DC2626;
+      --warning: #D97706;
+    }
+
+    body.dark-mode {
+      --bg-main: #09111E;
+      --bg-card: #111F33;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-color: #1E3352;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); transition: background 0.25s, color 0.25s; }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0A192F 0%, #1E4976 60%, #0284C7 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: #FFFFFF;
+      color: #0F172A;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
+      border-top: 5px solid #D97706;
+    }
+    .login-brand { text-align: center; margin-bottom: 24px; }
+    .login-brand i { font-size: 42px; color: #0F2942; background: #E0F2FE; padding: 16px; border-radius: 50%; margin-bottom: 10px; }
+    .login-brand h1 { font-size: 24px; color: #0F2942; letter-spacing: 1px; }
+    .login-brand p { font-size: 13px; color: #64748B; margin-top: 4px; }
+
+    /* LAYOUT SHELL */
+    #app-shell { display: none; min-height: 100vh; }
+    .sidebar {
+      width: 265px;
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #FFFFFF;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-header {
+      padding: 22px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-header i { font-size: 26px; color: #38BDF8; }
+    .sidebar-header h2 { font-size: 17px; letter-spacing: 0.5px; }
+    .sidebar-header span { font-size: 11px; color: #94A3B8; display: block; }
+
+    .nav-list { list-style: none; padding: 14px 10px; }
+    .nav-item {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #CBD5E1;
+      transition: all 0.2s;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .nav-item i { width: 20px; text-align: center; color: #38BDF8; }
+
+    .main-wrapper { margin-left: 265px; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* TOP HEADER WITH 2-DAY FLIGHT REMINDER BELL */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .mobile-menu-btn { display: none; background: none; border: none; font-size: 22px; color: var(--text-main); cursor: pointer; }
+    .topbar-right { display: flex; align-items: center; gap: 18px; position: relative; }
+
+    .bell-btn {
+      position: relative;
+      background: var(--sky-100);
+      color: var(--navy-800);
+      border: none;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bell-badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 999px;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+    .bell-dropdown {
+      display: none;
+      position: absolute;
+      top: 52px; right: 0;
+      width: 350px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      z-index: 1100;
+    }
+    .bell-dropdown.show { display: block; }
+    .bell-header { background: var(--navy-800); color: #FFF; padding: 12px 16px; font-weight: 600; font-size: 13px; border-radius: 12px 12px 0 0; }
+    .bell-item { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+    .bell-item:last-child { border-bottom: none; }
+
+    .content-area { padding: 24px; flex: 1; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* CARDS & GRIDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 4px solid var(--sky-500);
+    }
+    .kpi-card h4 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+    .kpi-card .val { font-size: 20px; font-weight: 700; color: var(--text-main); }
+    .kpi-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--sky-100); color: var(--navy-800); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* FORMS & BUTTONS */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted); }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    .form-control:focus { outline: none; border-color: var(--sky-500); }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--navy-800); color: #FFF; }
+    .btn-sky { background: var(--sky-500); color: #FFF; }
+    .btn-success { background: var(--success); color: #FFF; }
+    .btn-danger { background: var(--danger); color: #FFF; }
+    .btn-warning { background: var(--warning); color: #FFF; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* TABLES */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--navy-800); color: #FFF; padding: 11px 12px; text-align: left; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+    tr:hover td { background: rgba(2, 132, 199, 0.05); }
+
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-paid { background: #DCFCE7; color: #166534; }
+    .badge-partial { background: #FEF3C7; color: #92400E; }
+    .badge-unpaid { background: #FEE2E2; color: #991B1B; }
+
+    /* A4 INVOICE PRINT TEMPLATE */
+    #invoice-printable {
+      background: #FFFFFF;
+      color: #0F172A;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 32px;
+      border: 2px solid #0F2942;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .mobile-menu-btn { display: inline-block; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-printable, #invoice-printable * { visibility: visible; }
+      #invoice-printable { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====================================================================== -->
+<!-- 1. LOGIN SCREEN                                                        -->
+<!-- ====================================================================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <i class="fa-solid fa-plane-departure"></i>
+      <h1>ALHARBI TRAVEL</h1>
+      <p>Enterprise Travel Agency ERP & Accounting Portal<br/>Jeddah, KSA | Mob: 0596665234</p>
+    </div>
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label style="color:#334155;">Username or Mobile Number</label>
+        <input type="text" id="login-user" class="form-control" style="background:#F8FAFC;color:#0F172A;" placeholder="Enter username or mobile" required />
+      </div>
+      <div class="form-group">
+        <label style="color:#334155;">Password</label>
+        <input type="password" id="login-pass" class="form-control" style="background:#F8FAFC;color:#0F172A;" placeholder="••••••••" required />
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:13px;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#334155;">
+          <input type="checkbox" id="remember-me" checked /> Remember Me
+        </label>
+        <a href="javascript:void(0)" onclick="alert('Contact ALHARBI TRAVEL Super Admin (0596665234) to reset your account password securely.')" style="color:#0284C7; text-decoration:none; font-weight:600;">Forgot Password?</a>
+      </div>
+      <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In to ERP
+      </button>
+      <p id="login-error" style="color:#DC2626; font-size:13px; margin-top:12px; text-align:center;"></p>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- 2. MAIN ERP APPLICATION SHELL                                          -->
+<!-- ====================================================================== -->
+<div id="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-plane-up"></i>
+      <div>
+        <h2>ALHARBI TRAVEL</h2>
+        <span id="sidebar-role-badge">Jeddah Aviation ERP</span>
+      </div>
+    </div>
+    <ul class="nav-list">
+      <li class="nav-item active" onclick="navigate('dashboard', this)"><i class="fa-solid fa-gauge-high"></i> Dashboard</li>
+      <li class="nav-item" onclick="navigate('new-booking', this)"><i class="fa-solid fa-ticket"></i> New Booking</li>
+      <li class="nav-item" onclick="navigate('all-bookings', this)"><i class="fa-solid fa-plane-circle-check"></i> All Bookings</li>
+      <li class="nav-item" onclick="navigate('customer-payments', this)"><i class="fa-solid fa-hand-holding-dollar"></i> Customer Payments</li>
+      <li class="nav-item admin-only" onclick="navigate('suppliers', this)"><i class="fa-solid fa-building-globe"></i> Supplier Management</li>
+      <li class="nav-item admin-only" onclick="navigate('supplier-payments', this)"><i class="fa-solid fa-money-bill-transfer"></i> Supplier Payments</li>
+      <li class="nav-item" onclick="navigate('refunds', this)"><i class="fa-solid fa-rotate-left"></i> Refund Management</li>
+      <li class="nav-item" onclick="navigate('invoices', this)"><i class="fa-solid fa-file-invoice-dollar"></i> Invoice Generator</li>
+      <li class="nav-item" onclick="navigate('search', this)"><i class="fa-solid fa-magnifying-glass"></i> Customer Search</li>
+      <li class="nav-item" onclick="navigate('reports', this)"><i class="fa-solid fa-chart-line"></i> Reports</li>
+      <li class="nav-item admin-only" onclick="navigate('expenses', this)"><i class="fa-solid fa-receipt"></i> Expenses</li>
+      <li class="nav-item admin-only" onclick="navigate('users', this)"><i class="fa-solid fa-users-gear"></i> User Management</li>
+      <li class="nav-item admin-only" onclick="navigate('settings', this)"><i class="fa-solid fa-sliders"></i> Settings & Audit</li>
+      <li class="nav-item" onclick="handleLogout()" style="color:#FCA5A5; margin-top:14px;"><i class="fa-solid fa-power-off" style="color:#FCA5A5;"></i> Logout</li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+    <!-- TOP HEADER BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+          <strong id="page-heading">Dashboard Overview</strong>
+          <div style="font-size:12px; color:var(--text-muted);" id="welcome-user-text">Welcome</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- 2-DAY FLIGHT REMINDER BELL -->
+        <button class="bell-btn" onclick="toggleBellDropdown()" title="Upcoming Flights (Within 2 Days)">
+          <i class="fa-solid fa-bell"></i>
+          <span class="bell-badge" id="bell-count">0</span>
+        </button>
+        <div class="bell-dropdown" id="bell-dropdown">
+          <div class="bell-header"><i class="fa-solid fa-plane-departure"></i> 2-Day Flight Reminders</div>
+          <div id="bell-list"><div class="bell-item">No flights departing within 2 days.</div></div>
+        </div>
+
+        <!-- LIGHT / DARK MODE TOGGLE -->
+        <button class="btn btn-sm btn-sky" onclick="toggleTheme()" title="Switch Light / Dark Mode">
+          <i class="fa-solid fa-circle-half-stroke"></i> Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- ==================== DASHBOARD SECTION ==================== -->
+      <section id="sec-dashboard" class="page-section active">
+        <div class="panel admin-only" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-sm btn-primary" onclick="loadDashboard('TODAY')">Today</button>
+            <button class="btn btn-sm btn-sky" onclick="loadDashboard('YESTERDAY')">Yesterday</button>
+            <button class="btn btn-sm btn-sky" onclick="loadDashboard('THIS_WEEK')">This Week</button>
+            <button class="btn btn-sm btn-sky" onclick="loadDashboard('THIS_MONTH')">This Month</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="date" id="dash-start" class="form-control" style="padding:6px;" />
+            <input type="date" id="dash-end" class="form-control" style="padding:6px;" />
+            <button class="btn btn-sm btn-success" onclick="loadDashboard('CUSTOM')">Apply</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+
+        <div class="charts-grid admin-only" id="admin-charts-area">
+          <div class="panel"><div class="panel-title">Daily Sales (SAR)</div><canvas id="chart-daily-sales"></canvas></div>
+          <div class="panel"><div class="panel-title">Monthly Profit (SAR)</div><canvas id="chart-monthly-profit"></canvas></div>
+          <div class="panel"><div class="panel-title">Agent Performance (SAR)</div><canvas id="chart-agent-perf"></canvas></div>
+          <div class="panel"><div class="panel-title">Supplier Sales (SAR)</div><canvas id="chart-supplier-sales"></canvas></div>
+          <div class="panel"><div class="panel-title">Cash vs Bank Balance</div><canvas id="chart-cash-bank"></canvas></div>
+          <div class="panel"><div class="panel-title">Booking Status</div><canvas id="chart-booking-status"></canvas></div>
+        </div>
+
+        <div class="panel" id="agent-upcoming-panel" style="display:none;">
+          <div class="panel-title"><span><i class="fa-solid fa-plane-departure"></i> My Upcoming Flights</span></div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Invoice</th><th>Passenger</th><th>Mobile</th><th>Airline</th><th>PNR</th><th>Travel Date</th><th>Pending (SAR)</th></tr></thead>
+              <tbody id="agent-upcoming-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== NEW BOOKING SECTION ==================== -->
+      <section id="sec-new-booking" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-ticket"></i> Issue New Flight Ticket Booking</span><span class="badge badge-paid">Auto Invoice: AHT Series</span></div>
+          <form id="booking-form" onsubmit="submitBooking(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Booking Date (Auto)</label>
+                <input type="text" id="bk-date" class="form-control" readonly />
+              </div>
+              <div class="form-group">
+                <label>Issuing Agent (Auto)</label>
+                <input type="text" id="bk-agent" class="form-control" readonly />
+              </div>
+              <div class="form-group">
+                <label>Passenger Full Name *</label>
+                <input type="text" id="bk-pax" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Passenger Mobile Number *</label>
+                <input type="text" id="bk-mobile" class="form-control" placeholder="05XXXXXXXX" required />
+              </div>
+              <div class="form-group">
+                <label>Airline Name *</label>
+                <input type="text" id="bk-airline" class="form-control" placeholder="e.g. SAUDIA / FLYNAS / EMIRATES" required />
+              </div>
+              <div class="form-group">
+                <label>PNR Number (Unique) *</label>
+                <input type="text" id="bk-pnr" class="form-control" style="text-transform:uppercase;" required />
+              </div>
+              <div class="form-group">
+                <label>Ticket Number (Unique) *</label>
+                <input type="text" id="bk-ticket" class="form-control" style="text-transform:uppercase;" required />
+              </div>
+              <div class="form-group">
+                <label>Travel Date *</label>
+                <input type="date" id="bk-travel-date" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Journey Type *</label>
+                <select id="bk-journey" class="form-control" onchange="toggleReturnDate()">
+                  <option value="ONE WAY">ONE WAY</option>
+                  <option value="RETURN">RETURN</option>
+                </select>
+              </div>
+              <div class="form-group" id="bk-return-wrap" style="display:none;">
+                <label>Return Date *</label>
+                <input type="date" id="bk-return-date" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Supplier Selection *</label>
+                <select id="bk-supplier" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Net Amount (Supplier Cost SAR) *</label>
+                <input type="number" step="0.01" min="0" id="bk-net" class="form-control" oninput="calcBookingMath()" required />
+              </div>
+              <div class="form-group">
+                <label>Sale Amount (Customer Price SAR) *</label>
+                <input type="number" step="0.01" min="0" id="bk-sale" class="form-control" oninput="calcBookingMath()" required />
+              </div>
+              <div class="form-group">
+                <label>Calculated Profit (SAR)</label>
+                <input type="text" id="bk-profit" class="form-control" readonly style="font-weight:700; color:var(--success);" />
+              </div>
+              <div class="form-group">
+                <label>Amount Received Now (SAR) *</label>
+                <input type="number" step="0.01" min="0" id="bk-received" class="form-control" value="0" oninput="calcBookingMath()" required />
+              </div>
+              <div class="form-group">
+                <label>Customer Pending Balance (SAR)</label>
+                <input type="text" id="bk-pending" class="form-control" readonly style="font-weight:700; color:var(--danger);" />
+              </div>
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="bk-method" class="form-control" onchange="toggleBkBank()">
+                  <option value="CASH">CASH</option>
+                  <option value="BANK TRANSFER">BANK TRANSFER</option>
+                </select>
+              </div>
+              <div class="form-group bk-bank-field" style="display:none;">
+                <label>Bank Name</label>
+                <input type="text" id="bk-bank" class="form-control" placeholder="Al Rajhi / SNB / Riyad Bank" />
+              </div>
+              <div class="form-group bk-bank-field" style="display:none;">
+                <label>Transfer Reference No</label>
+                <input type="text" id="bk-ref" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Remarks</label>
+                <input type="text" id="bk-remarks" class="form-control" />
+              </div>
+            </div>
+            <button type="submit" id="btn-submit-booking" class="btn btn-success"><i class="fa-solid fa-check-circle"></i> Confirm Booking & Generate Invoice</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== ALL BOOKINGS SECTION ==================== -->
+      <section id="sec-all-bookings" class="page-section">
+        <div class="panel">
+          <div class="panel-title">
+            <span><i class="fa-solid fa-list"></i> Bookings Register</span>
+            <button class="btn btn-sm btn-sky" onclick="loadBookings()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th><th>Date</th><th>Agent</th><th>Passenger</th><th>Mobile</th>
+                  <th>Airline</th><th>PNR</th><th>Ticket No</th><th>Travel Date</th><th>Supplier</th>
+                  <th>Sale</th><th>Received</th><th>Pending</th><th>Status</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CUSTOMER PAYMENTS SECTION ==================== -->
+      <section id="sec-customer-payments" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-hand-holding-dollar"></i> Record Customer Installment / Balance Payment</span></div>
+          <div style="display:flex; gap:10px; margin-bottom:18px;">
+            <input type="text" id="cp-search-input" class="form-control" placeholder="Search by Invoice Number (AHT01), PNR, or Passenger Mobile..." />
+            <button class="btn btn-primary" onclick="lookupCustomerForPayment()"><i class="fa-solid fa-search"></i> Find Booking</button>
+          </div>
+          <div id="cp-booking-summary" style="display:none; background:var(--bg-main); padding:16px; border-radius:10px; margin-bottom:18px; border-left:4px solid var(--sky-500);">
+            <div class="form-grid">
+              <div><strong>Passenger:</strong> <span id="cp-pax"></span></div>
+              <div><strong>Invoice No:</strong> <span id="cp-inv"></span></div>
+              <div><strong>Total Sale:</strong> <span id="cp-sale"></span> SAR</div>
+              <div><strong>Already Paid:</strong> <span id="cp-paid"></span> SAR</div>
+              <div><strong>Remaining Balance:</strong> <span id="cp-rem" style="color:var(--danger); font-weight:700;"></span> SAR</div>
+            </div>
+          </div>
+          <form id="cp-form" onsubmit="submitCustomerPayment(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Payment Amount (SAR) *</label>
+                <input type="number" step="0.01" min="0.01" id="cp-amount" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Payment Method *</label>
+                <select id="cp-method" class="form-control" onchange="toggleCpBank()">
+                  <option value="CASH">CASH</option>
+                  <option value="BANK TRANSFER">BANK TRANSFER</option>
+                </select>
+              </div>
+              <div class="form-group cp-bank" style="display:none;">
+                <label>Bank Name</label>
+                <input type="text" id="cp-bank" class="form-control" />
+              </div>
+              <div class="form-group cp-bank" style="display:none;">
+                <label>Reference Number</label>
+                <input type="text" id="cp-ref" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label>Remarks</label>
+                <input type="text" id="cp-remarks" class="form-control" />
+              </div>
+              <div class="form-group admin-only" style="display:flex; align-items:center; padding-top:22px;">
+                <label><input type="checkbox" id="cp-admin-advance" /> Admin Approve Advance Overpayment</label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-check"></i> Save Payment Transaction</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== SUPPLIER MANAGEMENT (ADMIN) ==================== -->
+      <section id="sec-suppliers" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-building-globe"></i> Supplier Accounts & Ledgers</span></div>
+          <form onsubmit="submitAddSupplier(event)" style="margin-bottom:20px;">
+            <div class="form-grid">
+              <div class="form-group"><label>New Supplier Name *</label><input type="text" id="sup-new-name" class="form-control" required /></div>
+              <div class="form-group"><label>Contact Person</label><input type="text" id="sup-new-contact" class="form-control" /></div>
+              <div class="form-group"><label>Mobile</label><input type="text" id="sup-new-mobile" class="form-control" /></div>
+              <div class="form-group"><label>Opening Payable (SAR)</label><input type="number" step="0.01" id="sup-new-open" class="form-control" value="0" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Supplier & Auto-Create Sheet</button>
+          </form>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Supplier Name</th><th>Sheet Tab</th><th>Total Net</th><th>Total Paid</th><th>Remaining Payable</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="suppliers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SUPPLIER PAYMENTS (ADMIN) ==================== -->
+      <section id="sec-supplier-payments" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-money-bill-transfer"></i> Record Supplier Remittance</span></div>
+          <form onsubmit="submitSupplierPayment(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Select Supplier *</label><select id="sp-supplier" class="form-control" required></select></div>
+              <div class="form-group"><label>Invoice Number (Optional)</label><input type="text" id="sp-inv" class="form-control" /></div>
+              <div class="form-group"><label>PNR Number (Optional)</label><input type="text" id="sp-pnr" class="form-control" /></div>
+              <div class="form-group"><label>Payment Amount (SAR) *</label><input type="number" step="0.01" min="0.01" id="sp-amount" class="form-control" required /></div>
+              <div class="form-group">
+                <label>Payment Method *</label>
+                <select id="sp-method" class="form-control" onchange="toggleSpBank()">
+                  <option value="CASH">CASH</option>
+                  <option value="BANK TRANSFER">BANK TRANSFER</option>
+                </select>
+              </div>
+              <div class="form-group sp-bank" style="display:none;"><label>Saudi Bank Name *</label><input type="text" id="sp-bank" class="form-control" placeholder="Al Rajhi / SNB / Alinma" /></div>
+              <div class="form-group sp-bank" style="display:none;"><label>Sender Name *</label><input type="text" id="sp-sender" class="form-control" /></div>
+              <div class="form-group sp-bank" style="display:none;"><label>Transfer Reference *</label><input type="text" id="sp-ref" class="form-control" /></div>
+              <div class="form-group sp-bank" style="display:none;"><label>Transaction Details</label><input type="text" id="sp-details" class="form-control" /></div>
+              <div class="form-group"><label>Remarks</label><input type="text" id="sp-remarks" class="form-control" /></div>
+            </div>
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Record Supplier Payment</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== REFUND MANAGEMENT ==================== -->
+      <section id="sec-refunds" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-rotate-left"></i> Ticket Refund & Cancellation Ledger</span></div>
+          <div style="display:flex; gap:10px; margin-bottom:16px;">
+            <input type="text" id="ref-search-input" class="form-control" placeholder="Search by Invoice No, PNR, Ticket No, or Mobile..." />
+            <button class="btn btn-primary" onclick="lookupBookingForRefund()"><i class="fa-solid fa-search"></i> Retrieve Booking</button>
+          </div>
+          <div id="ref-orig-box" style="display:none; background:var(--bg-main); padding:14px; border-radius:8px; margin-bottom:16px;">
+            <strong>Passenger:</strong> <span id="ref-pax"></span> |
+            <strong>Invoice:</strong> <span id="ref-inv"></span> |
+            <strong>Orig Sale:</strong> <span id="ref-orig-sale"></span> SAR |
+            <strong>Supplier:</strong> <span id="ref-sup"></span>
+          </div>
+          <form onsubmit="submitRefund(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Supplier Refund Receivable (SAR)</label><input type="number" step="0.01" min="0" id="ref-sup-rec" class="form-control" value="0" /></div>
+              <div class="form-group"><label>Airline / Supplier Refund Charges (SAR)</label><input type="number" step="0.01" min="0" id="ref-air-chg" class="form-control" value="0" oninput="calcRefundMath()" /></div>
+              <div class="form-group"><label>Agency Refund Charges (SAR)</label><input type="number" step="0.01" min="0" id="ref-agn-chg" class="form-control" value="0" oninput="calcRefundMath()" /></div>
+              <div class="form-group"><label>Customer Refund Payable (Auto SAR)</label><input type="text" id="ref-cust-pay" class="form-control" readonly style="font-weight:700;" /></div>
+              <div class="form-group"><label>Actual Customer Refund Paid Now (SAR)</label><input type="number" step="0.01" min="0" id="ref-actual-paid" class="form-control" value="0" /></div>
+              <div class="form-group">
+                <label>Refund Payment Method</label>
+                <select id="ref-method" class="form-control"><option value="CASH">CASH</option><option value="BANK TRANSFER">BANK TRANSFER</option></select>
+              </div>
+              <div class="form-group">
+                <label>Refund Status</label>
+                <select id="ref-status" class="form-control">
+                  <option value="PENDING">PENDING</option>
+                  <option value="PARTIAL REFUND">PARTIAL REFUND</option>
+                  <option value="REFUNDED">REFUNDED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Remarks</label><input type="text" id="ref-remarks" class="form-control" /></div>
+            </div>
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-check-double"></i> Process Refund</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== INVOICE GENERATOR ==================== -->
+      <section id="sec-invoices" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-file-invoice"></i> Search & Print Official A4 Invoice</span></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            <input type="text" id="inv-search-input" class="form-control" style="max-width:360px;" placeholder="Enter Invoice No (AHT01), PNR, or Ticket No..." />
+            <button class="btn btn-primary" onclick="fetchAndRenderInvoice()"><i class="fa-solid fa-search"></i> Search Invoice</button>
+            <button class="btn btn-sky" onclick="window.print()"><i class="fa-solid fa-print"></i> Print A4</button>
+            <button class="btn btn-success" onclick="downloadInvoicePDF()"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+            <button class="btn btn-warning" onclick="shareInvoiceText()"><i class="fa-solid fa-share-nodes"></i> Share</button>
+          </div>
+
+          <div id="invoice-printable" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0F2942; padding-bottom:16px;">
+              <div>
+                <h1 style="color:#0F2942; margin:0; font-size:26px;"><i class="fa-solid fa-plane-departure"></i> ALHARBI TRAVEL</h1>
+                <p style="margin:4px 0; font-size:13px; color:#334155;">Mob: 0596665234 | Office: Jeddah, Saudi Arabia</p>
+              </div>
+              <div style="text-align:right;">
+                <span style="background:#0F2942; color:#FFF; padding:4px 12px; border-radius:4px; font-weight:700; font-size:13px;">OFFICIAL TRAVEL INVOICE</span>
+                <h2 id="p-inv-no" style="margin:8px 0 2px; color:#D97706;">AHT01</h2>
+                <div style="font-size:12px;">Date: <strong id="p-inv-date"></strong></div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; font-size:13px; background:#F8FAFC; padding:14px; border-radius:6px;">
+              <div><strong>Passenger Name:</strong> <span id="p-pax"></span></div>
+              <div><strong>Mobile Number:</strong> <span id="p-mob"></span></div>
+              <div><strong>Airline:</strong> <span id="p-air"></span></div>
+              <div><strong>PNR Number:</strong> <span id="p-pnr"></span></div>
+              <div><strong>Ticket Number:</strong> <span id="p-tkt"></span></div>
+              <div><strong>Journey Type:</strong> <span id="p-jtype"></span></div>
+              <div><strong>Travel Date:</strong> <span id="p-tdate"></span></div>
+              <div id="p-rdate-row"><strong>Return Date:</strong> <span id="p-rdate"></span></div>
+              <div><strong>Issued By:</strong> <span id="p-agent"></span></div>
+              <div><strong>Payment Status:</strong> <span id="p-status" style="font-weight:700;"></span></div>
+            </div>
+
+            <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
+              <thead>
+                <tr>
+                  <th style="background:#0F2942; color:#FFF; padding:10px;">Flight Description</th>
+                  <th style="background:#0F2942; color:#FFF; padding:10px; text-align:right;">Amount (SAR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding:12px; border:1px solid #CBD5E1;" id="p-desc">Air Ticket Charges</td>
+                  <td style="padding:12px; border:1px solid #CBD5E1; text-align:right; font-weight:700;" id="p-sale">0.00 SAR</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px; border:1px solid #CBD5E1;">Total Amount Paid</td>
+                  <td style="padding:12px; border:1px solid #CBD5E1; text-align:right; color:#059669; font-weight:700;" id="p-paid">0.00 SAR</td>
+                </tr>
+                <tr style="background:#FEF2F2;">
+                  <td style="padding:12px; border:1px solid #CBD5E1; font-weight:700;">Remaining Customer Balance</td>
+                  <td style="padding:12px; border:1px solid #CBD5E1; text-align:right; color:#DC2626; font-size:16px; font-weight:800;" id="p-bal">0.00 SAR</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; border-top:1px dashed #CBD5E1; padding-top:16px;">
+              <div>
+                <svg id="invoice-barcode"></svg>
+              </div>
+              <div style="text-align:center;">
+                <div id="invoice-qrcode"></div>
+                <span style="font-size:10px; color:#64748B;">Scan to Verify</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== UNIVERSAL CUSTOMER SEARCH ==================== -->
+      <section id="sec-search" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-magnifying-glass"></i> Universal Customer, PNR, Ticket & Invoice Search</span></div>
+          <div style="display:flex; gap:10px; margin-bottom:18px;">
+            <input type="text" id="uni-search-q" class="form-control" placeholder="Search Mobile, Invoice No, PNR, Ticket No, or Passenger Name..." />
+            <button class="btn btn-primary" onclick="runUniversalSearch()"><i class="fa-solid fa-search"></i> Search</button>
+          </div>
+          <div id="uni-search-results"></div>
+        </div>
+      </section>
+
+      <!-- ==================== REPORTS SECTION ==================== -->
+      <section id="sec-reports" class="page-section">
+        <div class="panel">
+          <div class="panel-title">
+            <span><i class="fa-solid fa-chart-line"></i> Financial & Operational Reports</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm btn-success" onclick="exportReportExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+              <button class="btn btn-sm btn-danger" onclick="exportReportPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label>Report Type</label>
+              <select id="rep-type" class="form-control">
+                <option value="SALES">Sales & Profit Report</option>
+                <option value="CUSTOMER_PENDING">Customer Pending Report</option>
+                <option value="REFUND">Refund Report</option>
+                <option value="SUPPLIER_PENDING" class="admin-only">Supplier Pending Report (Admin)</option>
+                <option value="CASH" class="admin-only">Cash Ledger Report (Admin)</option>
+                <option value="BANK" class="admin-only">Bank Ledger Report (Admin)</option>
+                <option value="EXPENSE" class="admin-only">Expense Report (Admin)</option>
+              </select>
+            </div>
+            <div class="form-group"><label>From Date</label><input type="date" id="rep-start" class="form-control" /></div>
+            <div class="form-group"><label>To Date</label><input type="date" id="rep-end" class="form-control" /></div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button class="btn btn-primary" onclick="generateReport()"><i class="fa-solid fa-filter"></i> Generate Report</button>
+            </div>
+          </div>
+          <div class="table-responsive" id="report-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ==================== EXPENSES SECTION (ADMIN) ==================== -->
+      <section id="sec-expenses" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-receipt"></i> Agency Expense Entry</span></div>
+          <form onsubmit="submitExpense(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Date *</label><input type="date" id="exp-date" class="form-control" required /></div>
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="exp-cat" class="form-control">
+                  <option value="Office Rent">Office Rent</option>
+                  <option value="Staff Salary">Staff Salary</option>
+                  <option value="Internet">Internet</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Description *</label><input type="text" id="exp-desc" class="form-control" required /></div>
+              <div class="form-group"><label>Amount (SAR) *</label><input type="number" step="0.01" min="0.01" id="exp-amount" class="form-control" required /></div>
+              <div class="form-group">
+                <label>Payment Method</label>
+                <select id="exp-method" class="form-control"><option value="CASH">CASH</option><option value="BANK TRANSFER">BANK TRANSFER</option></select>
+              </div>
+              <div class="form-group"><label>Bank Name (if Bank)</label><input type="text" id="exp-bank" class="form-control" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Record Expense</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== USER MANAGEMENT SECTION (ADMIN) ==================== -->
+      <section id="sec-users" class="page-section">
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-user-plus"></i> Create New Agent / Admin Account</span></div>
+          <form onsubmit="submitCreateAgent(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Full Name *</label><input type="text" id="ag-name" class="form-control" required /></div>
+              <div class="form-group"><label>Mobile Number *</label><input type="text" id="ag-mobile" class="form-control" required /></div>
+              <div class="form-group"><label>Username *</label><input type="text" id="ag-user" class="form-control" required /></div>
+              <div class="form-group"><label>Initial Password *</label><input type="password" id="ag-pass" class="form-control" required /></div>
+              <div class="form-group"><label>Branch Name</label><input type="text" id="ag-branch" class="form-control" value="Jeddah" /></div>
+              <div class="form-group">
+                <label>Role</label>
+                <select id="ag-role" class="form-control"><option value="AGENT">AGENT</option><option value="SUPER_ADMIN">SUPER_ADMIN</option></select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-user-check"></i> Create Account</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-users"></i> All Agents & Performance</span></div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Branch</th><th>Bookings</th><th>Sales</th><th>Profit</th><th>Pending</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="agents-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS & AUDIT LOGS (ADMIN) ==================== -->
+      <section id="sec-settings" class="page-section">
+        <div class="panel">
+          <div class="panel-title">
+            <span><i class="fa-solid fa-sliders"></i> Company & Automation Settings</span>
+            <button class="btn btn-sm btn-warning" onclick="runReminderTriggerNow()"><i class="fa-solid fa-bell"></i> Run 2-Day Reminder Check Now</button>
+          </div>
+          <div class="form-grid" id="settings-form-grid"></div>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="saveCompanySettings()"><i class="fa-solid fa-save"></i> Save Settings</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span><i class="fa-solid fa-shield-halved"></i> Security & Financial Audit Log</span></div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Timestamp</th><th>User</th><th>Role</th><th>Action</th><th>Entity</th><th>Target ID</th><th>Details</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+  // =========================================================================
+  const API_URL = "https://script.google.com/macros/s/AKfycbzUBzk8NR-HWKKD-5pRQVheVezk7Hz8RkxDyAwYnNM43RVcAey5yd9EV4d6FsRARZPPnQ/exec";
+
+  let CURRENT_TOKEN = localStorage.getItem("aht_token") || "";
+  let CURRENT_USER = JSON.parse(localStorage.getItem("aht_user") || "null");
+  let ACTIVE_CP_INVOICE = "";
+  let ACTIVE_REF_BOOKING = null;
+  let CHART_INSTANCES = {};
+
+  async function apiCall(action, payload = {}) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({ action, token: CURRENT_TOKEN, payload })
+    });
+    const data = await res.json();
+    if (data.code === "AUTH_REQUIRED") {
+      handleLogout();
+      throw new Error(data.message);
+    }
+    return data;
+  }
+
+  window.onload = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("bk-date").value = today;
+    document.getElementById("exp-date").value = today;
+    if (CURRENT_TOKEN && CURRENT_USER) {
+      initAppShell();
+    }
+  };
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById("login-btn");
+    const err = document.getElementById("login-error");
+    btn.disabled = true;
+    err.textContent = "Authenticating...";
+    try {
+      const res = await apiCall("login", {
+        username: document.getElementById("login-user").value,
+        password: document.getElementById("login-pass").value
+      });
+      if (!res.success) {
+        err.textContent = res.message;
+        btn.disabled = false;
+        return;
+      }
+      CURRENT_TOKEN = res.token;
+      CURRENT_USER = res.user;
+      if (document.getElementById("remember-me").checked) {
+        localStorage.setItem("aht_token", CURRENT_TOKEN);
+        localStorage.setItem("aht_user", JSON.stringify(CURRENT_USER));
+      }
+      initAppShell();
+    } catch (ex) {
+      err.textContent = "Connection failed. Check Web App URL.";
+      btn.disabled = false;
+    }
+  }
+
+  function handleLogout() {
+    if (CURRENT_TOKEN) apiCall("logout").catch(() => {});
+    localStorage.removeItem("aht_token");
+    localStorage.removeItem("aht_user");
+    CURRENT_TOKEN = "";
+    CURRENT_USER = null;
+    location.reload();
+  }
+
+  function initAppShell() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-shell").style.display = "block";
+    document.getElementById("welcome-user-text").textContent = `${CURRENT_USER.fullName} (${CURRENT_USER.role}) | Branch: ${CURRENT_USER.branch}`;
+    document.getElementById("sidebar-role-badge").textContent = CURRENT_USER.role === "SUPER_ADMIN" ? "Super Admin Console" : "Agent Portal";
+    document.getElementById("bk-agent").value = CURRENT_USER.fullName;
+
+    if (CURRENT_USER.role !== "SUPER_ADMIN") {
+      document.querySelectorAll(".admin-only").forEach(el => el.style.display = "none");
+      document.getElementById("agent-upcoming-panel").style.display = "block";
+    }
+
+    loadBellNotifications();
+    loadDashboard("THIS_MONTH");
+    loadSuppliersDropdown();
+  }
+
+  function navigate(sectionId, el) {
+    document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+    document.getElementById("sec-" + sectionId).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    if (el) el.classList.add("active");
+    document.getElementById("sidebar").classList.remove("open");
+
+    if (sectionId === "dashboard") loadDashboard("THIS_MONTH");
+    if (sectionId === "all-bookings") loadBookings();
+    if (sectionId === "suppliers") loadSuppliersTable();
+    if (sectionId === "supplier-payments") loadSuppliersDropdown();
+    if (sectionId === "users") loadAgentsTable();
+    if (sectionId === "settings") { loadSettingsForm(); loadAuditLogs(); }
+  }
+
+  function toggleTheme() { document.body.classList.toggle("dark-mode"); }
+  function toggleBellDropdown() { document.getElementById("bell-dropdown").classList.toggle("show"); }
+
+  async function loadBellNotifications() {
+    const res = await apiCall("getNotifications");
+    if (!res.success) return;
+    document.getElementById("bell-count").textContent = res.count;
+    const list = document.getElementById("bell-list");
+    if (res.count === 0) {
+      list.innerHTML = `<div class="bell-item">No flights departing within the next 2 days.</div>`;
+      return;
+    }
+    list.innerHTML = res.alerts.map(a => `
+      <div class="bell-item">
+        <span class="badge badge-unpaid">${a.urgency}</span>
+        <div style="margin-top:4px;"><strong>${a.passengerName}</strong> (${a.passengerMobile})</div>
+        <div>Airline: <strong>${a.airline}</strong> | PNR: <strong>${a.pnr}</strong></div>
+        <div style="font-size:11px; color:var(--text-muted);">Travel: ${a.travelDate} | Inv: ${a.invoiceNo}</div>
+      </div>
+    `).join("");
+  }
+
+  async function loadDashboard(filter) {
+    const isAdmin = CURRENT_USER.role === "SUPER_ADMIN";
+    const payload = {
+      filter,
+      startDate: document.getElementById("dash-start")?.value,
+      endDate: document.getElementById("dash-end")?.value
+    };
+    const res = await apiCall(isAdmin ? "getAdminDashboard" : "getAgentDashboard", payload);
+    if (!res.success) return;
+    const c = res.cards;
+
+    const cardsData = isAdmin ? [
+      { label: "Today's Total Sales", val: c.todaySales + " SAR", icon: "fa-plane" },
+      { label: "Today's Total Profit", val: c.todayProfit + " SAR", icon: "fa-coins" },
+      { label: "Monthly Total Sales", val: c.monthSales + " SAR", icon: "fa-chart-bar" },
+      { label: "Monthly Total Profit", val: c.monthProfit + " SAR", icon: "fa-sack-dollar" },
+      { label: "Total Bookings", val: c.totalBookings, icon: "fa-ticket" },
+      { label: "Customer Pending", val: c.totalCustomerPending + " SAR", icon: "fa-clock" },
+      { label: "Supplier Payable", val: c.totalSupplierPayable + " SAR", icon: "fa-building" },
+      { label: "Customer Payments", val: c.totalCustomerPayments + " SAR", icon: "fa-hand-holding-dollar" },
+      { label: "Total Refunds", val: c.totalRefunds + " SAR", icon: "fa-rotate-left" },
+      { label: "Total Cash Balance", val: c.totalCash + " SAR", icon: "fa-money-bill-wave" },
+      { label: "Total Bank Transfers", val: c.totalBank + " SAR", icon: "fa-building-columns" },
+      { label: "Total Expenses", val: c.totalExpenses + " SAR", icon: "fa-receipt" },
+      { label: "Net Profit (After Exp)", val: c.netBusinessProfit + " SAR", icon: "fa-award" }
+    ] : [
+      { label: "Today's Sales", val: c.todaySales + " SAR", icon: "fa-plane" },
+      { label: "Today's Profit", val: c.todayProfit + " SAR", icon: "fa-coins" },
+      { label: "Monthly Sales", val: c.monthSales + " SAR", icon: "fa-chart-bar" },
+      { label: "Monthly Profit", val: c.monthProfit + " SAR", icon: "fa-sack-dollar" },
+      { label: "My Total Bookings", val: c.totalBookings, icon: "fa-ticket" },
+      { label: "My Customer Pending", val: c.totalCustomerPending + " SAR", icon: "fa-clock" },
+      { label: "Payments Received", val: c.totalPaymentsReceived + " SAR", icon: "fa-hand-holding-dollar" },
+      { label: "My Refunds", val: c.totalRefunds + " SAR", icon: "fa-rotate-left" }
+    ];
+
+    document.getElementById("dashboard-kpis").innerHTML = cardsData.map(k => `
+      <div class="kpi-card">
+        <div><h4>${k.label}</h4><div class="val">${k.val}</div></div>
+        <div class="kpi-icon"><i class="fa-solid ${k.icon}"></i></div>
+      </div>
+    `).join("");
+
+    if (isAdmin && res.charts) {
+      renderChart("chart-daily-sales", "line", res.charts.dailySales, "Daily Sales (SAR)");
+      renderChart("chart-monthly-profit", "bar", res.charts.monthlyProfit, "Monthly Profit (SAR)");
+      renderChart("chart-agent-perf", "bar", res.charts.agentPerformance, "Agent Sales (SAR)");
+      renderChart("chart-supplier-sales", "doughnut", res.charts.supplierSales, "Supplier Share");
+      renderChart("chart-cash-bank", "pie", res.charts.cashVsBank, "Cash vs Bank");
+      renderChart("chart-booking-status", "doughnut", res.charts.bookingStatus, "Status");
+    } else if (res.upcomingFlights) {
+      document.getElementById("agent-upcoming-tbody").innerHTML = res.upcomingFlights.map(f => `
+        <tr><td>${f.invoiceNo}</td><td>${f.passengerName}</td><td>${f.passengerMobile}</td><td>${f.airline}</td><td><strong>${f.pnr}</strong></td><td>${f.travelDate}</td><td>${f.pending} SAR</td></tr>
+      `).join("");
+    }
+  }
+
+  function renderChart(canvasId, type, dataObj, label) {
+    if (CHART_INSTANCES[canvasId]) CHART_INSTANCES[canvasId].destroy();
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    CHART_INSTANCES[canvasId] = new Chart(ctx, {
+      type,
+      data: {
+        labels: Object.keys(dataObj),
+        datasets: [{
+          label,
+          data: Object.values(dataObj),
+          backgroundColor: ["#0F2942", "#0284C7", "#D97706", "#059669", "#7C3AED", "#DC2626"]
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: type === "pie" || type === "doughnut" } } }
+    });
+  }
+
+  // BOOKING LOGIC
+  function toggleReturnDate() {
+    const jt = document.getElementById("bk-journey").value;
+    document.getElementById("bk-return-wrap").style.display = jt === "RETURN" ? "block" : "none";
+  }
+  function toggleBkBank() {
+    const show = document.getElementById("bk-method").value === "BANK TRANSFER";
+    document.querySelectorAll(".bk-bank-field").forEach(el => el.style.display = show ? "block" : "none");
+  }
+  function calcBookingMath() {
+    const net = parseFloat(document.getElementById("bk-net").value || 0);
+    const sale = parseFloat(document.getElementById("bk-sale").value || 0);
+    const rec = parseFloat(document.getElementById("bk-received").value || 0);
+    document.getElementById("bk-profit").value = (sale - net).toFixed(2) + " SAR";
+    document.getElementById("bk-pending").value = (sale - rec).toFixed(2) + " SAR";
+  }
+
+  async function loadSuppliersDropdown() {
+    const res = await apiCall("getSuppliers");
+    if (!res.success) return;
+    const opts = res.suppliers.filter(s => s.status === "ACTIVE").map(s => `<option value="${s.supplierName}">${s.supplierName}</option>`).join("");
+    document.getElementById("bk-supplier").innerHTML = opts;
+    if (document.getElementById("sp-supplier")) document.getElementById("sp-supplier").innerHTML = opts;
+  }
+
+  async function submitBooking(e) {
+    e.preventDefault();
+    const btn = document.getElementById("btn-submit-booking");
+    btn.disabled = true;
+    try {
+      const res = await apiCall("createBooking", {
+        passengerName: document.getElementById("bk-pax").value,
+        passengerMobile: document.getElementById("bk-mobile").value,
+        airline: document.getElementById("bk-airline").value,
+        pnr: document.getElementById("bk-pnr").value,
+        ticketNumber: document.getElementById("bk-ticket").value,
+        travelDate: document.getElementById("bk-travel-date").value,
+        journeyType: document.getElementById("bk-journey").value,
+        returnDate: document.getElementById("bk-return-date").value,
+        supplierName: document.getElementById("bk-supplier").value,
+        netAmount: document.getElementById("bk-net").value,
+        saleAmount: document.getElementById("bk-sale").value,
+        amountReceived: document.getElementById("bk-received").value,
+        paymentMethod: document.getElementById("bk-method").value,
+        bankName: document.getElementById("bk-bank").value,
+        referenceNo: document.getElementById("bk-ref").value,
+        remarks: document.getElementById("bk-remarks").value
+      });
+      alert(res.message);
+      if (res.success) {
+        document.getElementById("booking-form").reset();
+        document.getElementById("bk-date").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("bk-agent").value = CURRENT_USER.fullName;
+        loadBellNotifications();
+        document.getElementById("inv-search-input").value = res.invoiceNo;
+        navigate("invoices");
+        fetchAndRenderInvoice();
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function loadBookings() {
+    const res = await apiCall("getBookings");
+    if (!res.success) return;
+    document.getElementById("bookings-tbody").innerHTML = res.bookings.map(b => `
+      <tr>
+        <td><strong>${b.invoiceNo}</strong></td><td>${b.bookingDate}</td><td>${b.agentName}</td>
+        <td>${b.passengerName}</td><td>${b.passengerMobile}</td><td>${b.airline}</td>
+        <td><strong>${b.pnr}</strong></td><td>${b.ticketNumber}</td><td>${b.travelDate}</td><td>${b.supplierName}</td>
+        <td>${b.saleAmount}</td><td>${b.amountReceived}</td><td>${b.customerPending}</td>
+        <td><span class="badge ${b.paymentStatus === 'PAID' ? 'badge-paid' : (b.paymentStatus === 'PARTIAL' ? 'badge-partial' : 'badge-unpaid')}">${b.paymentStatus}</span></td>
+        <td><button class="btn btn-sm btn-primary" onclick="openInvoiceDirect('${b.invoiceNo}')">Invoice</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function openInvoiceDirect(invNo) {
+    document.getElementById("inv-search-input").value = invNo;
+    navigate("invoices");
+    fetchAndRenderInvoice();
+  }
+
+  // CUSTOMER PAYMENTS
+  function toggleCpBank() {
+    const show = document.getElementById("cp-method").value === "BANK TRANSFER";
+    document.querySelectorAll(".cp-bank").forEach(el => el.style.display = show ? "block" : "none");
+  }
+  async function lookupCustomerForPayment() {
+    const q = document.getElementById("cp-search-input").value;
+    const res = await apiCall("searchBooking", { query: q });
+    if (!res.success || !res.results.length) return alert("No matching booking found.");
+    const b = res.results[0];
+    ACTIVE_CP_INVOICE = b.invoiceNo;
+    document.getElementById("cp-booking-summary").style.display = "block";
+    document.getElementById("cp-pax").textContent = b.passengerName;
+    document.getElementById("cp-inv").textContent = b.invoiceNo;
+    document.getElementById("cp-sale").textContent = b.saleAmount;
+    document.getElementById("cp-paid").textContent = b.amountReceived;
+    document.getElementById("cp-rem").textContent = b.customerPending;
+  }
+  async function submitCustomerPayment(e) {
+    e.preventDefault();
+    if (!ACTIVE_CP_INVOICE) return alert("Search and select a booking first.");
+    const res = await apiCall("recordCustomerPayment", {
+      invoiceNo: ACTIVE_CP_INVOICE,
+      amount: document.getElementById("cp-amount").value,
+      paymentMethod: document.getElementById("cp-method").value,
+      bankName: document.getElementById("cp-bank").value,
+      referenceNo: document.getElementById("cp-ref").value,
+      remarks: document.getElementById("cp-remarks").value,
+      adminAdvanceApproved: document.getElementById("cp-admin-advance")?.checked
+    });
+    alert(res.message);
+    if (res.success) {
+      document.getElementById("cp-form").reset();
+      lookupCustomerForPayment();
+    }
+  }
+
+  // SUPPLIERS
+  async function loadSuppliersTable() {
+    const res = await apiCall("getSuppliers");
+    if (!res.success) return;
+    document.getElementById("suppliers-tbody").innerHTML = res.suppliers.map(s => `
+      <tr>
+        <td>${s.supplierId}</td><td><strong>${s.supplierName}</strong></td><td>${s.tabName}</td>
+        <td>${s.totalNetAmount} SAR</td><td>${s.totalPaid} SAR</td><td style="color:var(--danger);font-weight:700;">${s.remainingPayable} SAR</td>
+        <td>${s.status}</td>
+        <td><button class="btn btn-sm btn-warning" onclick="toggleSupplierStatus('${s.supplierId}','${s.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}')">Toggle</button></td>
+      </tr>
+    `).join("");
+  }
+  async function submitAddSupplier(e) {
+    e.preventDefault();
+    const res = await apiCall("addSupplier", {
+      supplierName: document.getElementById("sup-new-name").value,
+      contactPerson: document.getElementById("sup-new-contact").value,
+      mobile: document.getElementById("sup-new-mobile").value,
+      openingBalance: document.getElementById("sup-new-open").value
+    });
+    alert(res.message);
+    if (res.success) loadSuppliersTable();
+  }
+  async function toggleSupplierStatus(supplierId, status) {
+    const res = await apiCall("updateSupplier", { supplierId, status });
+    alert(res.message);
+    loadSuppliersTable();
+  }
+  function toggleSpBank() {
+    const show = document.getElementById("sp-method").value === "BANK TRANSFER";
+    document.querySelectorAll(".sp-bank").forEach(el => el.style.display = show ? "block" : "none");
+  }
+  async function submitSupplierPayment(e) {
+    e.preventDefault();
+    const res = await apiCall("recordSupplierPayment", {
+      supplierName: document.getElementById("sp-supplier").value,
+      invoiceNo: document.getElementById("sp-inv").value,
+      pnr: document.getElementById("sp-pnr").value,
+      amount: document.getElementById("sp-amount").value,
+      paymentMethod: document.getElementById("sp-method").value,
+      bankName: document.getElementById("sp-bank").value,
+      senderName: document.getElementById("sp-sender").value,
+      transferRef: document.getElementById("sp-ref").value,
+      transactionDetails: document.getElementById("sp-details").value,
+      remarks: document.getElementById("sp-remarks").value
+    });
+    alert(res.message);
+  }
+
+  // REFUNDS
+  async function lookupBookingForRefund() {
+    const q = document.getElementById("ref-search-input").value;
+    const res = await apiCall("searchBooking", { query: q });
+    if (!res.success || !res.results.length) return alert("Booking not found.");
+    ACTIVE_REF_BOOKING = res.results[0];
+    document.getElementById("ref-orig-box").style.display = "block";
+    document.getElementById("ref-pax").textContent = ACTIVE_REF_BOOKING.passengerName;
+    document.getElementById("ref-inv").textContent = ACTIVE_REF_BOOKING.invoiceNo;
+    document.getElementById("ref-orig-sale").textContent = ACTIVE_REF_BOOKING.saleAmount;
+    document.getElementById("ref-sup").textContent = ACTIVE_REF_BOOKING.supplierName;
+    calcRefundMath();
+  }
+  function calcRefundMath() {
+    if (!ACTIVE_REF_BOOKING) return;
+    const air = parseFloat(document.getElementById("ref-air-chg").value || 0);
+    const agn = parseFloat(document.getElementById("ref-agn-chg").value || 0);
+    const pay = Math.max(0, ACTIVE_REF_BOOKING.saleAmount - air - agn);
+    document.getElementById("ref-cust-pay").value = pay.toFixed(2) + " SAR";
+  }
+  async function submitRefund(e) {
+    e.preventDefault();
+    if (!ACTIVE_REF_BOOKING) return alert("Retrieve booking first.");
+    const res = await apiCall("processRefund", {
+      invoiceNo: ACTIVE_REF_BOOKING.invoiceNo,
+      supplierRefundReceivable: document.getElementById("ref-sup-rec").value,
+      airlineSupplierCharges: document.getElementById("ref-air-chg").value,
+      agencyRefundCharges: document.getElementById("ref-agn-chg").value,
+      actualCustomerRefundPaid: document.getElementById("ref-actual-paid").value,
+      refundPaymentMethod: document.getElementById("ref-method").value,
+      refundStatus: document.getElementById("ref-status").value,
+      remarks: document.getElementById("ref-remarks").value
+    });
+    alert(res.message);
+  }
+
+  // INVOICE GENERATOR WITH BARCODE & QR
+  async function fetchAndRenderInvoice() {
+    const query = document.getElementById("inv-search-input").value;
+    const res = await apiCall("getInvoice", { query });
+    if (!res.success) return alert(res.message);
+    const inv = res.invoice;
+    document.getElementById("invoice-printable").style.display = "block";
+    document.getElementById("p-inv-no").textContent = inv.invoiceNo;
+    document.getElementById("p-inv-date").textContent = inv.invoiceDate;
+    document.getElementById("p-pax").textContent = inv.passengerName;
+    document.getElementById("p-mob").textContent = inv.passengerMobile;
+    document.getElementById("p-air").textContent = inv.airline;
+    document.getElementById("p-pnr").textContent = inv.pnr;
+    document.getElementById("p-tkt").textContent = inv.ticketNumber;
+    document.getElementById("p-jtype").textContent = inv.journeyType;
+    document.getElementById("p-tdate").textContent = inv.travelDate;
+    document.getElementById("p-rdate").textContent = inv.returnDate || "N/A";
+    document.getElementById("p-agent").textContent = inv.agentName;
+    document.getElementById("p-status").textContent = inv.paymentStatus;
+    document.getElementById("p-desc").textContent = `Air Ticket - ${inv.airline} | PNR: ${inv.pnr} | Ticket: ${inv.ticketNumber}`;
+    document.getElementById("p-sale").textContent = inv.saleAmount.toFixed(2) + " SAR";
+    document.getElementById("p-paid").textContent = inv.amountPaid.toFixed(2) + " SAR";
+    document.getElementById("p-bal").textContent = inv.remainingBalance.toFixed(2) + " SAR";
+
+    JsBarcode("#invoice-barcode", inv.invoiceNo, { height: 42, width: 1.8, displayValue: true });
+    const qrBox = document.getElementById("invoice-qrcode");
+    qrBox.innerHTML = "";
+    new QRCode(qrBox, {
+      text: `ALHARBI TRAVEL | INV:${inv.invoiceNo} | PNR:${inv.pnr} | BAL:${inv.remainingBalance} SAR | VER:${inv.verificationHash}`,
+      width: 84,
+      height: 84
+    });
+  }
+
+  function downloadInvoicePDF() {
+    const el = document.getElementById("invoice-printable");
+    const invNo = document.getElementById("p-inv-no").textContent;
+    html2pdf().from(el).save(`${invNo}_ALHARBI_TRAVEL.pdf`);
+  }
+
+  function shareInvoiceText() {
+    const invNo = document.getElementById("p-inv-no").textContent;
+    const pax = document.getElementById("p-pax").textContent;
+    const pnr = document.getElementById("p-pnr").textContent;
+    const bal = document.getElementById("p-bal").textContent;
+    const msg = `ALHARBI TRAVEL Invoice ${invNo}\nPassenger: ${pax}\nPNR: ${pnr}\nRemaining Balance: ${bal}`;
+    if (navigator.share) navigator.share({ title: invNo, text: msg });
+    else { navigator.clipboard.writeText(msg); alert("Invoice summary copied to clipboard!"); }
+  }
+
+  // UNIVERSAL SEARCH
+  async function runUniversalSearch() {
+    const res = await apiCall("searchBooking", { query: document.getElementById("uni-search-q").value });
+    if (!res.success) return;
+    document.getElementById("uni-search-results").innerHTML = res.results.map(b => `
+      <div class="panel" style="border-left:4px solid var(--navy-800);">
+        <strong>${b.invoiceNo}</strong> — ${b.passengerName} (${b.passengerMobile}) | Airline: ${b.airline} | PNR: <strong>${b.pnr}</strong> | Travel: ${b.travelDate}<br/>
+        Sale: ${b.saleAmount} SAR | Paid: ${b.amountReceived} SAR | <span style="color:var(--danger);font-weight:700;">Pending: ${b.customerPending} SAR</span> | Status: ${b.bookingStatus}
+      </div>
+    `).join("") || "<p>No matching records.</p>";
+  }
+
+  // REPORTS & EXPORTS
+  async function generateReport() {
+    const res = await apiCall("getReports", {
+      reportType: document.getElementById("rep-type").value,
+      startDate: document.getElementById("rep-start").value,
+      endDate: document.getElementById("rep-end").value
+    });
+    if (!res.success || !res.rows.length) {
+      document.getElementById("report-table-wrap").innerHTML = "<p>No records in selected date range.</p>";
+      return;
+    }
+    const cols = Object.keys(res.rows[0]);
+    document.getElementById("report-table-wrap").innerHTML = `
+      <table id="exportable-report-table">
+        <thead><tr>${cols.map(c => `<th>${c.toUpperCase()}</th>`).join("")}</tr></thead>
+        <tbody>${res.rows.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>
+    `;
+  }
+  function exportReportExcel() {
+    const tbl = document.getElementById("exportable-report-table");
+    if (!tbl) return alert("Generate a report first.");
+    const wb = XLSX.utils.table_to_book(tbl);
+    XLSX.writeFile(wb, "ALHARBI_TRAVEL_REPORT.xlsx");
+  }
+  function exportReportPDF() {
+    const wrap = document.getElementById("report-table-wrap");
+    html2pdf().from(wrap).save("ALHARBI_TRAVEL_REPORT.pdf");
+  }
+
+  // EXPENSES
+  async function submitExpense(e) {
+    e.preventDefault();
+    const res = await apiCall("recordExpense", {
+      date: document.getElementById("exp-date").value,
+      category: document.getElementById("exp-cat").value,
+      description: document.getElementById("exp-desc").value,
+      amount: document.getElementById("exp-amount").value,
+      paymentMethod: document.getElementById("exp-method").value,
+      bankName: document.getElementById("exp-bank").value
+    });
+    alert(res.message);
+  }
+
+  // USER MANAGEMENT
+  async function submitCreateAgent(e) {
+    e.preventDefault();
+    const res = await apiCall("createAgent", {
+      fullName: document.getElementById("ag-name").value,
+      mobile: document.getElementById("ag-mobile").value,
+      username: document.getElementById("ag-user").value,
+      password: document.getElementById("ag-pass").value,
+      branch: document.getElementById("ag-branch").value,
+      role: document.getElementById("ag-role").value
+    });
+    alert(res.message);
+    if (res.success) loadAgentsTable();
+  }
+  async function loadAgentsTable() {
+    const res = await apiCall("getAgents");
+    if (!res.success) return;
+    document.getElementById("agents-tbody").innerHTML = res.agents.map(a => `
+      <tr>
+        <td><strong>${a.fullName}</strong> (${a.role})</td><td>${a.username}</td><td>${a.mobile}</td><td>${a.branch}</td>
+        <td>${a.totalBookings}</td><td>${a.totalSales}</td><td>${a.totalProfit}</td><td>${a.totalPending}</td>
+        <td>${a.status}</td>
+        <td>
+          <button class="btn btn-sm btn-warning" onclick="toggleAgentStatus('${a.userId}','${a.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}')">${a.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn btn-sm btn-danger" onclick="promptResetPass('${a.userId}')">Reset Pass</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+  async function toggleAgentStatus(userId, status) {
+    const res = await apiCall("deactivateAgent", { userId, status });
+    alert(res.message);
+    loadAgentsTable();
+  }
+  async function promptResetPass(userId) {
+    const newPassword = prompt("Enter new password (min 6 characters):");
+    if (!newPassword) return;
+    const res = await apiCall("resetAgentPassword", { userId, newPassword });
+    alert(res.message);
+  }
+
+  // SETTINGS & AUDIT
+  async function loadSettingsForm() {
+    const res = await apiCall("getSettings");
+    if (!res.success) return;
+    document.getElementById("settings-form-grid").innerHTML = Object.entries(res.settings).map(([k, v]) => `
+      <div class="form-group"><label>${k}</label><input type="text" class="form-control setting-inp" data-key="${k}" value="${v}" /></div>
+    `).join("");
+  }
+  async function saveCompanySettings() {
+    const payload = {};
+    document.querySelectorAll(".setting-inp").forEach(inp => payload[inp.dataset.key] = inp.value);
+    const res = await apiCall("updateSettings", payload);
+    alert(res.message);
+  }
+  async function runReminderTriggerNow() {
+    const res = await apiCall("triggerRemindersNow");
+    alert(res.message);
+  }
+  async function loadAuditLogs() {
+    const res = await apiCall("getAuditLogs");
+    if (!res.success) return;
+    document.getElementById("audit-tbody").innerHTML = res.logs.map(l => `
+      <tr><td>${l.timestamp}</td><td>${l.username}</td><td>${l.role}</td><td>${l.action}</td><td>${l.entity}</td><td>${l.targetId}</td><td>${l.details}</td></tr>
+    `).join("");
+  }
+</script>
+</body>
+</html>
